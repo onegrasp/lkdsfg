@@ -2,6 +2,7 @@
 import { AnimatePresence, motion, MotionConfig, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Eye, Heart, Menu, Minus, Plus, Search, ShoppingBag, Star, X, Truck, ShieldCheck, RotateCcw, Award, Gem } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import Loader from "../components/Loader";
 import { categories, img, products, type Product } from "./data";
 
 type Line = { id: number; size: string; qty: number };
@@ -55,10 +56,9 @@ export default function Home() {
       setWish(JSON.parse(localStorage.getItem("korva-wish") ?? "[]"));
     } catch {}
     setReady(true);
-    const t = setTimeout(() => setLoading(false), 900);
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setPanel(null); setQuick(null); } };
     window.addEventListener("keydown", esc);
-    return () => { clearTimeout(t); window.removeEventListener("keydown", esc); };
+    return () => { window.removeEventListener("keydown", esc); };
   }, []);
   useEffect(() => {
     if (!ready) return;
@@ -105,11 +105,7 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence>
-        {loading && (
-          <motion.div exit={{ y: "-100%" }} transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }} className="bg-ink fixed inset-0 z-50 grid place-items-center">
-            <motion.span initial={{ opacity: 0, letterSpacing: "0.6em" }} animate={{ opacity: 1, letterSpacing: "0.1em" }} className="display text-6xl">KORVA<span className="text-flare">/</span></motion.span>
-          </motion.div>
-        )}
+        {loading && <Loader key="loader" onDone={() => setLoading(false)} />}
       </AnimatePresence>
 
       <header className="bg-ink/70 fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 py-4 backdrop-blur md:px-10">
@@ -128,14 +124,14 @@ export default function Home() {
       <main id="top">
         <section className="relative flex min-h-svh items-end overflow-hidden">
           <motion.div style={{ y: heroY }} className="absolute inset-0">
-            <motion.img initial={{ scale: 1.2 }} animate={{ scale: 1 }} transition={{ duration: 2.2, ease: "easeOut" }} src={img("1461896836934-ffe607ba8211", 2000)} alt="Sprinter set on the blocks" className="h-full w-full object-cover" />
+            <motion.img initial={{ scale: 1.2 }} animate={{ scale: loading ? 1.2 : 1 }} transition={{ duration: 2.2, ease: "easeOut" }} src={img("1461896836934-ffe607ba8211", 2000)} alt="Sprinter set on the blocks" className="h-full w-full object-cover" />
           </motion.div>
           <div className="from-ink via-ink/40 absolute inset-0 bg-gradient-to-t to-transparent" />
           <div className="relative w-full px-5 pb-24 md:px-10">
             <h1 className="text-[18vw] leading-[0.95] md:text-[11vw]">
               {["Gear up.", "Push limits."].map((t, i) => (
                 <span key={t} className="block overflow-hidden pt-2">
-                  <motion.span className={`block ${i ? "text-flare" : ""}`} initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ delay: 1 + i * 0.15, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>{t}</motion.span>
+                  <motion.span className={`block ${i ? "text-flare" : ""}`} initial={{ y: "110%" }} animate={{ y: loading ? "110%" : 0 }} transition={{ delay: 0.3 + i * 0.15, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>{t}</motion.span>
                 </span>
               ))}
             </h1>
